@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL"
+             xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+             xmlns:flowable="http://flowable.org/bpmn"
+             targetNamespace="http://mdkj.com/ai-oa/flowable">
+    <process id="reimbursementApproval" name="Reimbursement Approval" isExecutable="true">
+        <startEvent id="start" name="Start"/>
+        <sequenceFlow id="flow_start_manager" sourceRef="start" targetRef="managerApproval"/>
+
+        <userTask id="managerApproval" name="部门负责人审批" flowable:candidateGroups="DEPARTMENT_MANAGER"/>
+        <sequenceFlow id="flow_manager_gateway" sourceRef="managerApproval" targetRef="managerDecision"/>
+
+        <exclusiveGateway id="managerDecision" name="Manager Decision"/>
+        <sequenceFlow id="flow_manager_reject" sourceRef="managerDecision" targetRef="rejectedEnd">
+            <conditionExpression xsi:type="tFormalExpression"><![CDATA[${approved == false}]]></conditionExpression>
+        </sequenceFlow>
+        <sequenceFlow id="flow_manager_finance" sourceRef="managerDecision" targetRef="financeApproval">
+            <conditionExpression xsi:type="tFormalExpression"><![CDATA[${approved == true}]]></conditionExpression>
+        </sequenceFlow>
+
+        <userTask id="financeApproval" name="财务审批" flowable:candidateGroups="DEPARTMENT_MANAGER"/>
+        <sequenceFlow id="flow_finance_gateway" sourceRef="financeApproval" targetRef="financeDecision"/>
+
+        <exclusiveGateway id="financeDecision" name="Finance Decision"/>
+        <sequenceFlow id="flow_finance_reject" sourceRef="financeDecision" targetRef="rejectedEnd">
+            <conditionExpression xsi:type="tFormalExpression"><![CDATA[${approved == false}]]></conditionExpression>
+        </sequenceFlow>
+        <sequenceFlow id="flow_finance_approve" sourceRef="financeDecision" targetRef="approvedEnd">
+            <conditionExpression xsi:type="tFormalExpression"><![CDATA[${approved == true}]]></conditionExpression>
+        </sequenceFlow>
+
+        <endEvent id="approvedEnd" name="Approved"/>
+        <endEvent id="rejectedEnd" name="Rejected"/>
+    </process>
+</definitions>
